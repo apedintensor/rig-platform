@@ -1,0 +1,39 @@
+# Template: decision.yaml — REFLECT output
+# Location: experiments/{hypothesis_slug}/decision.yaml
+# Machine-readable outer-loop decision record.
+
+_schema: Decision
+_schema_version: "1"
+
+study_name: ""
+decided_at: ""                   # ISO 8601 UTC
+
+verdict: ""                      # archive | iterate | promote
+reasoning: ""                    # one paragraph explaining the decision
+
+actions:                         # concrete next steps (machine-consumable)
+  - type: ""                     # archive_hypothesis | activate_hypothesis | promote_artifact | create_study
+    target: ""                   # hypothesis ID, artifact ID, or study slug
+    note: ""                     # additional context
+
+  # Examples:
+  # - type: archive_hypothesis
+  #   target: H8
+  #   destination: docs/hypothesis-archive.yaml
+  #
+  # - type: activate_hypothesis
+  #   target: H9
+  #   note: "H9 = H8 entropy selection + TAD loss"
+  #
+  # - type: promote_artifact
+  #   artifact_id: "sn97/checkpoint/h8_hard30/best@v1"
+  #   from_state: raw
+  #   to_state: candidate
+  #
+  # - type: create_study
+  #   target: h9_entropy_tad
+  #   note: "Follow-up combining entropy selection with TAD loss"
+
+next_study: null                 # slug of follow-up study (if iterate), null if archive/promote
+
+key_lesson: ""                   # one sentence — goes into findings.md

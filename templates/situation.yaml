@@ -1,0 +1,38 @@
+# Template: situation.yaml — ORIENT output
+# Overwritten each ORIENT cycle. Machine-readable research position snapshot.
+# Location: experiments/situation.yaml
+
+_schema: Situation
+_schema_version: "1"
+as_of: ""                        # ISO 8601 UTC
+
+king:
+  uid: null
+  model: ""
+  kl_arbos: null                 # KL on arbos validator
+  kl_ours: null                  # KL on our eval (king_watch_120_v2)
+  source: ""                     # arbos_api | local_state | manual
+
+our_best:
+  model: ""
+  kl_ours: null                  # KL on our eval
+  checkpoint_status: ""          # available | lost | not_uploaded
+  r2_path: ""                    # R2 URI if available
+
+gap_analysis: ""                 # One sentence: what's the gap, what's been tried
+
+hypotheses_tried:                # List of concluded hypothesis IDs
+  - ""
+
+hypotheses_available:            # List of pending/active with one-liners
+  - id: ""
+    statement: ""
+    priority: ""                 # critical | high | medium | low
+
+blockers:                        # Current blockers (empty list if none)
+  - ""
+
+budget_remaining_usd: 0.0       # Estimated remaining budget
+
+recommended_next: ""             # Hypothesis ID to work on
+reasoning: ""                    # Why this hypothesis, not others

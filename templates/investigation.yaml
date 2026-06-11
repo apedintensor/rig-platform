@@ -1,0 +1,42 @@
+_schema: SideInvestigation
+_schema_version: "1"
+
+investigation_name: ""
+slug: ""                         # Directory name under side_investigations/
+started: ""                      # ISO date (YYYY-MM-DD)
+status: active                   # active | concluded | archived
+type: forensics                  # forensics | infra_probe | literature_deep_dive
+
+# What are we investigating?
+question: ""                     # One sentence
+hypothesis: ""                   # Expected finding (or null if exploratory)
+
+# Bounds (CRITICAL for mainline protection)
+budget:
+  max_hours: 4                   # Human+agent hours, not compute
+  max_cost_usd: 5                # Compute cost cap
+  deadline: ""                   # Hard stop date (ISO, default: started + 2 days)
+
+# Minimum checklist (what must be checked before concluding)
+checklist:
+  - item: ""
+    status: pending              # pending | done | blocked | n/a
+    result: ""
+
+# Compatibility matrix (for forensics-type investigations)
+# Each entry: approach_name → compatible | incompatible | unknown
+compatibility_matrix: {}
+
+# Connection back to mainline
+mainline_connection:
+  source_idea: ""                # ideas-inbox ID (e.g., "I7") or memo ref
+  feeds_into: ""                 # hypothesis ID or "none"
+  action_if_compatible: ""       # What to do if we find something useful
+  action_if_incompatible: ""     # What to do if all approaches fail
+
+# Conclusion (filled when status changes to concluded/archived)
+conclusion:
+  verdict: ""                    # compatible | incompatible | inconclusive | mixed
+  key_finding: ""                # One sentence
+  next_action: ""                # promote_to_hypothesis | archive | revisit_when
+  revisit_trigger: ""            # Condition under which to revisit (or "none")

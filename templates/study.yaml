@@ -1,0 +1,68 @@
+# Template: study.yaml — DESIGN output
+# Location: experiments/{hypothesis_slug}/study.yaml
+
+_schema: StudyDefinition
+_schema_version: "1"
+
+study_name: ""
+experiment_family: ""            # DISTILLATION | SFT | RL_GRPO | EVAL_ONLY | ...
+project: ""                      # sn97 | sn120
+
+hypothesis:
+  id: ""                         # from research-state.yaml
+  statement: ""
+  prediction: ""                 # testable prediction
+
+objective:
+  name: ""                       # e.g. holdout_kl, mean_reward
+  direction: minimize            # minimize | maximize
+  eval_method: ""                # quick_eval_modal | eval_local | task_runner
+
+pipeline:                        # Ordered execution steps (no reasoning/decision pseudo-steps)
+  - step: ""                     # human-readable step name
+    type: ""                     # DATA_PREP | TRAIN | EVAL | BENCHMARK
+    compare: ""                  # none | provisional | authoritative (default: inferred from type)
+    evaluates: {}                # metric_key → artifact_id. Required for multi-model authoritative steps.
+                                 # See docs/comparison-semantics.md for rules.
+    description: ""
+    inputs:
+      - artifact: ""             # artifact ID or description
+    outputs:
+      - artifact: ""
+        type: ""                 # dataset | checkpoint | eval_result | ...
+    params: {}                   # step-specific parameters
+    backend: ""                  # vast | modal | spartan
+    gpu: ""                      # e.g. 4xH100_80GB
+    scale: ""                    # proxy | full — REQUIRED on TRAIN steps. See playbook §10c.
+    full_training_justification: ""  # required if scale=full for ranking questions; brief OK for authoritative
+    full_training_approved: false    # set to true by /rig-trial on human approval; gate field
+    estimated_hours: 0
+    estimated_cost: 0               # numeric USD, no $ prefix (e.g. 1.50 not $1.50)
+
+budget:
+  max_total_cost_usd: 0
+  max_trial_hours: 0
+  n_training_runs: 0
+  n_eval_runs: 0
+
+success_criteria:
+  primary: ""                    # what outcome confirms hypothesis
+  stretch: ""                    # ambitious target
+  failure: ""                    # what outcome rejects hypothesis
+
+early_stopping:                  # Declare stop conditions at design time. See playbook §10.
+  experiment_type: ""            # smoke | reference | exploit
+  hard_failure:                  # Anomaly heuristics — calibrate to this experiment's expected scale
+    max_loss_multiple: 5         # stop if loss > baseline_eval × this (default heuristic, not universal)
+    max_gnorm_multiple: 1000     # stop if gnorm > normal_range × this for 3+ steps (default heuristic)
+  no_progress:
+    eval_window: 5               # consecutive flat evals before flagging plateau (default: 5 reference, 3 exploit)
+    min_improvement_pct: 0.5     # relative improvement threshold per eval window
+    action: log_only             # log_only (reference — plateau IS the result) | stop (exploit)
+  hopeless_gap:
+    check_at_pct: 50             # check gap to target at this % of planned steps
+    action: none                 # none (reference/smoke) | human_review (exploit)
+  minimum_steps_pct: 50          # no soft stops before this % of max_steps (default: 50 reference, 30 exploit)
+
+requires:                        # Prerequisites that must exist before execution
+  - ""

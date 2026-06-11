@@ -1,0 +1,30 @@
+# Template: tracker.yaml — Study execution manifest
+# Location: experiments/{hypothesis_slug}/tracker.yaml
+# Updated continuously by inner loop. Machine-readable.
+# Enables: resume after interruption, batch HPO tracking, study-level status.
+
+_schema: StudyTracker
+_schema_version: "1"
+
+study_name: ""
+status: designed                 # designed | active | concluded
+
+planned_trials:
+  - step: ""                     # step name from study.yaml pipeline
+    trial_id: null               # assigned at launch (null = not yet launched)
+    status: pending              # pending | running | completed | failed | skipped
+    result_objective: null       # primary objective value (filled on completion)
+    result_summary: ""           # one-line result (filled on completion)
+    estimated_cost_usd: null     # set by /rig-trial launch BEFORE execution (from calibration)
+    actual_cost_usd: null        # set by /rig-trial collect AFTER execution (from timing × rate)
+    cost_overrun_flag: false     # true if actual > 2× estimated
+    auto_launched: false         # reserved for Stage C automation (always false in manual mode)
+    backend: ""
+    started_at: null
+    completed_at: null
+    failure_type: null           # from failure taxonomy (if failed)
+    retries: 0
+
+budget_spent_usd: 0
+budget_remaining_usd: 0
+last_updated: ""                 # ISO 8601 UTC

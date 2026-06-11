@@ -1,0 +1,198 @@
+# GPU Pricing & Calibration Reference
+# Two sections: pricing (what it costs) and calibration (how fast our workload runs).
+# Pricing sources: official pages, observed offers, measured billing.
+# Calibration sources: measured step times from actual training runs.
+# Both are approximate and should be re-verified periodically.
+
+last_updated: "2026-05-06"  # Targon section added; Lium retired (cycle 31 platform pivot)
+
+# ============================================================
+# SECTION 1: PRICING REFERENCE
+# ============================================================
+# Per-GPU hourly rates unless scope says otherwise.
+# "listed" = vendor price page. "observed" = actual offer/billing.
+# Always check scope (per_gpu vs 4_gpu_bundle) before comparing across platforms.
+
+pricing:
+  modal:
+    source_url: "https://modal.com/pricing"
+    note: "Per-second billing. Rates below are per-GPU per-hour."
+    gpus:
+      H100:          { listed: 3.95, scope: per_gpu, source: official_page, verified: "2026-04-11" }
+      H200:          { listed: 4.54, scope: per_gpu, source: official_page, verified: "2026-04-11" }
+      B200:          { listed: 6.25, scope: per_gpu, source: official_page, verified: "2026-04-11" }
+      A100_80GB:     { listed: 2.50, scope: per_gpu, source: official_page, verified: "2026-04-11" }
+      A100_40GB:     { listed: 2.10, scope: per_gpu, source: official_page, verified: "2026-04-11" }
+      L40S:          { listed: 1.95, scope: per_gpu, source: official_page, verified: "2026-04-11" }
+      RTX_PRO_6000:  { listed: 3.03, scope: per_gpu, source: official_page, verified: "2026-04-11" }
+      A10G:          { listed: 1.10, scope: per_gpu, source: official_page, verified: "2026-04-11" }
+    multi_gpu_note: |
+      Listed 4xH100 = 4 x $3.95 = $15.80/hr.
+      Our observed blended cost for 4xH100 FSDP2 workloads was ~$5-8/hr — significantly
+      lower than listed, possibly due to per-second billing granularity or multi-GPU bundling.
+      Do not use this observed rate for cross-platform cost comparison — use listed rates for that.
+
+  runpod:
+    source_url: "https://www.runpod.io/pricing"
+    note: "Secure Cloud per-GPU per-hour. Community Cloud is cheaper but less reliable."
+    gpus:
+      H100_PCIe:   { listed: 2.39, scope: per_gpu, source: official_page, verified: "2026-04-11" }
+      H100_SXM:    { listed: 2.99, scope: per_gpu, source: official_page, verified: "2026-04-11" }
+      H200:        { listed: 3.59, scope: per_gpu, source: official_page, verified: "2026-04-11" }
+      B200:        { listed: 5.49, scope: per_gpu, source: official_page, verified: "2026-04-11" }
+      A100_PCIe:   { listed: 1.39, scope: per_gpu, source: official_page, verified: "2026-04-11" }
+      A100_SXM:    { listed: 1.49, scope: per_gpu, source: official_page, verified: "2026-04-11" }
+    multi_gpu_note: "Multi-GPU = N x single-GPU rate. Volume-backed pods (no per-trial upload overhead)."
+
+  vast:
+    source_url: null  # No stable price page. Prices are real-time marketplace offers.
+    note: "Marketplace pricing. Varies by host, time, demand. No guaranteed availability."
+    gpus:
+      4xA100_SXM_80GB: { observed: 2.13, scope: 4_gpu_bundle, source: search_offer, captured_at: "2026-04-10", note: "Total $/hr for entire 4-GPU instance. Currently zero offers available." }
+      4xH100_SXM:      { observed: null, scope: 4_gpu_bundle, source: search_offer, captured_at: "2026-04-11", note: "Zero offers available at any price." }
+    availability_note: "Vast multi-GPU availability is unreliable. Zero 4x80GB+ offers on 2026-04-11."
+
+  targon:
+    source_url: "https://docs.targon.com/api/inventory"  # Live: GET /tha/v2/inventory
+    note: |
+      Cycle 31 PRIMARY platform (validated 2026-05-06). REST API + SSH proxy. Volumes persistent across pods.
+      Two pricing tiers visible per GPU (different validator pools); cheapest auto-selected.
+      See sn97/literature/sn97-targon-platform.md for full reference.
+    gpus:
+      H100_small:    { listed: 1.79, scope: per_gpu, available: 16, source: api_inventory, verified: "2026-05-06", note: "AVOID for cycle 31 — egress capped at 3.5 MB/s on tested executor (finding #82)." }
+      H100_medium_2: { listed: 3.58, scope: 2_gpu_bundle, available: 7, source: api_inventory, verified: "2026-05-06" }
+      H100_large_4:  { listed: 7.16, scope: 4_gpu_bundle, available: 2, source: api_inventory, verified: "2026-05-06" }
+      H100_xlarge_8: { listed: 14.32, scope: 8_gpu_bundle, available: 0, source: api_inventory, verified: "2026-05-06" }
+      H200_small:    { listed: 2.40, scope: per_gpu, available: 51, source: api_inventory, verified: "2026-05-06", note: "Budget alternative if B200 unavailable; verify network speed first." }
+      H200_medium_2: { listed: 4.80, scope: 2_gpu_bundle, available: 24, source: api_inventory, verified: "2026-05-06" }
+      H200_large_4:  { listed: 9.60, scope: 4_gpu_bundle, available: 10, source: api_inventory, verified: "2026-05-06" }
+      H200_xlarge_8: { listed: 19.20, scope: 8_gpu_bundle, available: 4, source: api_inventory, verified: "2026-05-06" }
+      B200_small:    { listed: 5.00, scope: per_gpu, available: 15, source: api_inventory, verified: "2026-05-06", note: "DEFAULT for cycle 31. 190 GB HBM3e, compute_cap 10.0, full PT 2.11/CUDA 13. 36-71 MB/s HF download (verified)." }
+      B200_medium_2: { listed: 9.9999, scope: 2_gpu_bundle, available: 7, source: api_inventory, verified: "2026-05-06" }
+      B200_large_4:  { listed: 19.9999, scope: 4_gpu_bundle, available: 3, source: api_inventory, verified: "2026-05-06", note: "Use for full 16B FT (FSDP across 4× B200 = 760 GB VRAM)." }
+      B200_xlarge_8: { listed: 39.9997, scope: 8_gpu_bundle, available: 1, source: api_inventory, verified: "2026-05-06" }
+      storage_volume: { listed: 0.0001, scope: per_mb_per_hr, source: api_inventory, verified: "2026-05-06", note: "80GB volume = $0.04/day idle. Pinned to creation region." }
+    availability_note: |
+      B200-small abundant (15 avail). H200-small even more (51 avail) but bandwidth varies — always smoke test.
+      H100-xlarge frequently 0 avail; multi-GPU H100 limited.
+      Network speed varies dramatically per executor (10-20× spread); always test on fresh executor.
+
+  lium:
+    source_url: null  # SN51 marketplace
+    note: "RETIRED for cycle 31. Retained as fallback only. s3fs mount unreliable; no GPU granularity (8x integral only)."
+    last_used: "2026-05-06 (overnight v2/v3/v4 SFT cycles + king calibration)"
+    deprecation_reason: "Targon B200-single supersedes (10× cheaper for our workload, granular GPU sizes, REST API, dedicated PVC volumes)."
+    default_template_id: "1c70819e"  # Updated 2026-05-06 — pytorch/pytorch:2.9.1-cuda13.0-cudnn9-runtime ("PyTorch Latest"). Was de21373f (techx/pytorch-2.7.1-cuda12.8-dev) which was suboptimal for B200 SM_100. Override via LIUM_TEMPLATE_ID env. See sn97/src/lium_proxy/rent_eval.py:35.
+
+# ============================================================
+# SECTION 2: CALIBRATION REFERENCE
+# ============================================================
+# Measured step times for our specific workload on each GPU configuration.
+# Used together with pricing to estimate total run cost.
+# observed_blended_cost_per_hr is NOT a platform rate — it's our workload's
+# actual billing divided by wall time. Do not compare directly to listed rates.
+
+calibrations:
+  - id: "fsdp2_distil_4xH100_modal"
+    workload: "4B FSDP2 distillation (bs=3, ga=8, seq=1536, 35B teacher)"
+    platform: modal
+    gpu: 4xH100_80GB
+    step_time_mean_s: 9.0
+    step_time_note: "Per optimizer step, measured steps 10-100 (excludes first-step CUDA warmup)."
+    eval_overhead_s: 180
+    startup_s: 300
+    vram_peak_gb: 56.4
+    observed_blended_cost_per_hr: 6.0
+    observed_blended_note: "Actual billing / wall_time for this workload. NOT a platform hourly rate. Significantly lower than 4x$3.95=$15.80 listed. Do not use for cross-platform comparison."
+    date: "2026-04-11"
+    calibration_status: calibrated
+    confidence: high
+
+  - id: "proxy_distil_1xRTX_PRO_6000_modal"
+    workload: "0.8B proxy distillation (4B teacher, bs=4, seq=1536, 1 GPU)"
+    platform: modal
+    gpu: RTX_PRO_6000
+    step_time_mean_s: 1.67
+    step_time_note: "Derived from 0.6 steps/s measured in proxy HPO (trials 0-6)."
+    startup_s: 60
+    vram_peak_gb: 12.0
+    cost_per_300_steps: 0.50
+    cost_per_500_steps: 0.85
+    date: "2026-04-09"
+    calibration_status: calibrated
+    confidence: medium
+    note: "Proxy training for ranking questions. See playbook §10c."
+
+  - id: "entropy_scoring_RTX_PRO_6000_modal"
+    workload: "4B entropy scoring (batch=8, FLA on, seq=1536)"
+    platform: modal
+    gpu: RTX_PRO_6000
+    throughput: "13 samples/s"
+    total_time_80k_samples: "~104 min"
+    measured_cost: 5.58
+    date: "2026-04-11"
+    calibration_status: calibrated
+    confidence: high
+
+  - id: "quick_eval_RTX_PRO_6000_modal"
+    workload: "Quick eval (120 prompts, cached teacher logits)"
+    platform: modal
+    gpu: RTX_PRO_6000
+    total_time: "~40s scoring + ~30s load"
+    measured_cost: 0.07
+    date: "2026-04-11"
+    calibration_status: calibrated
+    confidence: high
+
+  - id: "moonlight_load_targon_b200"
+    workload: "Moonlight-16B-A3B-Instruct load to GPU (bf16, trust_remote_code=True)"
+    platform: targon
+    gpu: B200_small
+    load_time_s: 17.7
+    vram_used_gb: 38.1
+    vram_free_gb: 151.6
+    measured_cost: 0.025
+    date: "2026-05-06"
+    calibration_status: calibrated
+    confidence: high
+    note: "27-shard parallel load from /workspace/data volume (network-attached, 3.8 GB/s read)."
+
+  - id: "moonlight_eager_gen_targon_b200"
+    workload: "HF transformers eager generate, do_sample=True, T=0.7"
+    platform: targon
+    gpu: B200_small
+    throughput: "~7 tok/s"
+    note_perf: "Eager mode without flash-attn / kv-cache fusion. vLLM would be 30-100×."
+    cost_per_40_prompt_eval: 0.83
+    date: "2026-05-06"
+    calibration_status: calibrated
+    confidence: high
+    note: "5-axis × 8-prompt mini eval, max_new_tokens=256 with stop on EOS. Phase 3 of Targon smoke."
+
+  - id: "hf_download_targon_b200"
+    workload: "Moonlight-16B-A3B-Instruct download (32 GB, 27 shards, parallel-fetch)"
+    platform: targon
+    gpu: B200_small
+    total_time_s: 56
+    aggregate_throughput_mbs: 570
+    single_stream_mbs: "36-71"
+    measured_cost: 0.08
+    date: "2026-05-06"
+    calibration_status: calibrated
+    confidence: high
+    note: "hf-cli parallel-fetch yields ~10× single-stream speed. Same workload on H100-small executor capped at 3.5 MB/s — executor-dependent."
+
+  - id: "chutes_kd_cache_alignment_probe"
+    workload: "chutes /v1/completions prompt_logprobs=20, Moonshot Kimi-K2.6-TEE"
+    platform: chutes_api
+    gpu: null
+    n_prompts: 20
+    total_time_s: 44.6
+    avg_latency_per_prompt_s: 2.23
+    alignment_pass: "20/20 byte-exact"
+    cost_per_5k_cache: 0.05
+    cost_per_5k_cache_note: "Estimated at $0.50/M token rate. Idle B200 cost separate ($25/hr × 3hr serial = $15, OR $0.83/45-min parallel)."
+    date: "2026-05-06"
+    calibration_status: calibrated
+    confidence: high
+    note: "Phase 4 of Targon smoke. Validates v5 KD pipeline. Actual cost estimate: $0.05 chutes API + $1-3 idle B200 (or run on cheap CPU box for chutes-only step)."
